@@ -3,62 +3,90 @@ import * as cd from "./cooldown_guard";
 import * as cam from "./camera";
 import { launchWave, stopWavesOf } from "./wave";
 import {
-  ITEM_ID, CHARGE_TICKS, RELEASE_SLACK_TICKS, HUM_INTERVAL_TICKS, HUM_VOLUME,
+  ITEM_ID, CHARGE_TICKS, HUM_INTERVAL_TICKS, HUM_VOLUME, DEBUG_DEFAULT, COOLDOWN_CATEGORY,
 } from "./config";
 
 const isGravebind = (stack) => stack !== undefined && stack.typeId === ITEM_ID;
-const charging = new Set(); // player ids currently charging
-const lastFire = new Map(); // player id -> tick of last fire (dedupe complete/release)
+const charging = new Map(); // player id -> { startTick, timer, fired }
+const debugOff = new Set();
+let debugDefault = DEBUG_DEFAULT;
 
-function fire(player) {
-  if (lastFire.get(player.id) === system.currentTick) return;
-  lastFire.set(player.id, system.currentTick);
-  charging.delete(player.id);
+function dbg(player, msg) {
+  const on = debugDefault ? !debugOff.has(player.id) : debugOff.has(player.id);
+  if (!on) return;
+  try { player.sendMessage("[GB] " + msg); } catch (e) {}
+}
+
+function holdingGravebind(player) {
+  try {
+    return isGravebind(player.getComponent("minecraft:equippable")?.getEquipment("Mainhand"));
+  } catch (e) { return false; }
+}
+
+function fire(player, reason) {
   if (cd.isOnCooldown(player)) {
+    dbg(player, "cooldown " + Math.ceil(cd.remainingMs(player) / 1000) + "s");
     cam.resetCamera(player);
-    return;
+    return false;
   }
   cd.startCooldown(player);
   cam.playImpact(player);
   try { player.dimension.playSound("grave.scythe.release", player.location); } catch (e) {}
   launchWave(player);
+  dbg(player, "FIRE (" + reason + ")");
+  return true;
 }
 
-// Block a new charge while on cooldown (native cooldown also blocks it).
+function endCharge(playerId) {
+  const st = charging.get(playerId);
+  if (st && st.timer !== undefined) system.clearRun(st.timer);
+  charging.delete(playerId);
+  return st;
+}
+
+// Block a new charge while on cooldown.
 world.beforeEvents.itemUse.subscribe((ev) => {
-  if (isGravebind(ev.itemStack) && cd.isOnCooldown(ev.source)) ev.cancel = true;
+  if (isGravebind(ev.itemStack) && cd.isOnCooldown(ev.source)) {
+    ev.cancel = true;
+  }
+});
+
+world.afterEvents.itemUse.subscribe((ev) => {
+  if (isGravebind(ev.itemStack)) dbg(ev.source, "itemUse");
 });
 
 world.afterEvents.itemStartUse.subscribe((ev) => {
   const p = ev.source;
-  if (!isGravebind(ev.itemStack) || cd.isOnCooldown(p)) return;
-  charging.add(p.id);
+  if (!isGravebind(ev.itemStack)) return;
+  dbg(p, "start use");
+  if (cd.isOnCooldown(p)) return;
+  endCharge(p.id);
+  const st = { startTick: system.currentTick, fired: false, timer: undefined };
+  charging.set(p.id, st);
   cam.playCharge(p);
   try { p.dimension.playSound("grave.scythe.charge", p.location); } catch (e) {}
-});
-
-// Fully held: the engine completes the use at 1.5s.
-world.afterEvents.itemCompleteUse.subscribe((ev) => {
-  if (isGravebind(ev.itemStack) && charging.has(ev.source.id)) fire(ev.source);
-});
-
-// Released right at the end of the charge also counts; early release cancels.
-world.afterEvents.itemReleaseUse.subscribe((ev) => {
-  const p = ev.source;
-  if (!isGravebind(ev.itemStack) || !charging.has(p.id)) return;
-  if (ev.useDuration <= RELEASE_SLACK_TICKS) fire(p);
+  // Auto-fire when the hold reaches 1.5s, as long as the scythe is still in hand.
+  st.timer = system.runTimeout(() => {
+    st.timer = undefined;
+    if (!p.isValid || charging.get(p.id) !== st) return;
+    if (!holdingGravebind(p)) { endCharge(p.id); cam.resetCamera(p); return; }
+    st.fired = true;
+    fire(p, "hold " + CHARGE_TICKS + " ticks");
+  }, CHARGE_TICKS);
 });
 
 world.afterEvents.itemStopUse.subscribe((ev) => {
   const p = ev.source;
-  if (!isGravebind(ev.itemStack) || !charging.has(p.id)) return;
-  // Next tick: if a fire event came right behind this one, keep the camera.
-  system.run(() => {
-    if (lastFire.get(p.id) === undefined || system.currentTick - lastFire.get(p.id) > 2) {
-      charging.delete(p.id);
-      if (p.isValid) cam.resetCamera(p);
-    }
-  });
+  if (!isGravebind(ev.itemStack)) return;
+  const st = charging.get(p.id);
+  const held = st ? system.currentTick - st.startTick : -1;
+  dbg(p, "stop use, held " + held + " ticks" + (st && st.fired ? " (already fired)" : ""));
+  if (!st) return;
+  endCharge(p.id);
+  if (!st.fired) {
+    if (held >= CHARGE_TICKS) fire(p, "release late"); // timer missed
+    else cam.resetCamera(p); // released early: cancel, no cooldown spent
+  }
 });
 
 world.afterEvents.playerSpawn.subscribe((ev) => {
@@ -69,14 +97,13 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
 world.afterEvents.entityDie.subscribe((ev) => {
   const e = ev.deadEntity;
   if (e.typeId !== "minecraft:player") return;
-  charging.delete(e.id);
+  endCharge(e.id);
   stopWavesOf(e.id);
   cam.resetCamera(e);
 });
 
 world.afterEvents.playerLeave.subscribe((ev) => {
-  charging.delete(ev.playerId);
-  lastFire.delete(ev.playerId);
+  endCharge(ev.playerId);
   stopWavesOf(ev.playerId);
   cam.dropHandles(ev.playerId);
 });
@@ -84,9 +111,34 @@ world.afterEvents.playerLeave.subscribe((ev) => {
 // One shared interval for the ambient hum (not one per player).
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    const held = p.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
-    if (isGravebind(held)) {
+    if (holdingGravebind(p)) {
       try { p.dimension.playSound("grave.scythe.hum", p.location, { volume: HUM_VOLUME }); } catch (e) {}
     }
   }
 }, HUM_INTERVAL_TICKS);
+
+// ---- Test helpers (work without holding the item, so each part can be checked alone) ----
+//   /scriptevent gravebind:debug    toggle [GB] chat diagnostics
+//   /scriptevent gravebind:fire     fire the wave right now (tests wave, damage, particles, camera)
+//   /scriptevent gravebind:reset    clear cooldown and camera
+//   /scriptevent gravebind:status   print cooldown / held item
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (!ev.id.startsWith("gravebind:")) return;
+  const p = ev.sourceEntity;
+  if (!p || p.typeId !== "minecraft:player") return;
+  const cmd = ev.id.slice("gravebind:".length);
+  if (cmd === "debug") {
+    if (debugOff.has(p.id)) debugOff.delete(p.id); else debugOff.add(p.id);
+    p.sendMessage("[GB] debug toggled");
+  } else if (cmd === "fire") {
+    fire(p, "scriptevent");
+  } else if (cmd === "reset") {
+    cd.clearCooldown(p);
+    cam.resetCamera(p);
+    p.sendMessage("[GB] cooldown and camera reset");
+  } else if (cmd === "status") {
+    p.sendMessage("[GB] scripts running. holding=" + holdingGravebind(p) +
+      " cooldownLeft=" + Math.ceil(cd.remainingMs(p) / 1000) + "s category=" + COOLDOWN_CATEGORY);
+  }
+});
+

@@ -19,9 +19,10 @@ const sig = (n) => ({ subscribe: (cb) => { (state.sub[n] ??= []).push(cb); retur
 export const world = {
   beforeEvents: { itemUse: sig("b.itemUse") },
   afterEvents: { itemStartUse: sig("itemStartUse"), itemCompleteUse: sig("itemCompleteUse"), itemReleaseUse: sig("itemReleaseUse"),
-    itemStopUse: sig("itemStopUse"), playerSpawn: sig("playerSpawn"), entityDie: sig("entityDie"), playerLeave: sig("playerLeave") },
+    itemStopUse: sig("itemStopUse"), itemUse: sig("itemUse"), playerSpawn: sig("playerSpawn"), entityDie: sig("entityDie"), playerLeave: sig("playerLeave") },
   getAllPlayers: () => state.players, getEntity: () => undefined };
 export const system = {
+  afterEvents: { scriptEventReceive: sig("scriptEvent") },
   get currentTick() { return tick; },
   runTimeout(fn, d) { const id = nid++; timers.set(id, { at: tick + d, fn }); return id; },
   runInterval(fn, d) { const id = nid++; timers.set(id, { at: tick + d, fn, every: d }); return id; },
@@ -44,7 +45,7 @@ function makePlayer(id) {
     startItemCooldown: (c, t) => cds.push([c, t]), runCommand: (c) => cmds.push(c),
     camera: { fade: (o) => fades.push(o), clear() {} },
     getViewDirection: () => ({ x: 0, y: 0, z: 1 }), getHeadLocation: () => ({ x: 0, y: 1.6, z: 0 }),
-    getComponent: (c) => c === "minecraft:health" ? {} : undefined, applyDamage() {}, applyKnockback() {},
+    getComponent: (c) => c === "minecraft:health" ? {} : c === "minecraft:equippable" ? { getEquipment: () => ({ typeId: "grave:gravebind" }) } : undefined, applyDamage() {}, applyKnockback() {}, sendMessage(m) { p.msgs.push(m); }, msgs: [],
     _cmds: cmds, _cds: cds, _sounds: sounds, _fades: fades, _props: props };
   dimension.entities.push(p);
   return p;
@@ -68,13 +69,16 @@ const far = makeEntity("minecraft:zombie", { x: 30, y: 1, z: 6 }, p.dimension);
 p.dimension.entities.push(zombie, crowd, far);
 fire("itemStartUse", { source: p, itemStack: stack });
 assert(p._cmds.some(c => c.startsWith("camerashake")), "charge shake");
-fire("itemCompleteUse", { source: p, itemStack: stack });
-fire("itemReleaseUse", { source: p, itemStack: stack, useDuration: 0 }); // same tick: must not double fire
+mock.system.advance(29);
+assert.equal(p.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 0, "no wave before 1.5s");
+mock.system.advance(1);
 const waves = p.dimension.entities.filter(e => e.typeId === "grave:grave_wave");
-assert.equal(waves.length, 1, "exactly one wave (complete+release deduped)");
+assert.equal(waves.length, 1, "wave fires automatically at 1.5s hold");
 assert(waves[0].vel && waves[0].vel.z > 0, "wave shot forward");
 assert.equal(p._cds.length, 1, "native cooldown bar started once");
 assert.equal(p._cds[0][1], 1200, "60s = 1200 ticks");
+fire("itemStopUse", { source: p, itemStack: stack }); // release after firing must not fire again
+assert.equal(p.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 1, "release after fire: no second wave");
 // move wave onto the zombie and tick
 waves[0].location = { x: 0, y: 1.6, z: 5.5 };
 mock.system.advance(2);
@@ -86,10 +90,9 @@ mock.system.advance(30);
 assert.deepEqual(zombie.dmg.length, 1, "no repeat hits over lifetime");
 assert(!waves[0].isValid, "wave removed after lifetime");
 // owner never damaged: dist 0 from wave at spawn
-// 2. Cooldown blocks re-fire, persists, relog restores
+// 2. Cooldown blocks re-charge
 fire("itemStartUse", { source: p, itemStack: stack });
-fire("itemCompleteUse", { source: p, itemStack: stack });
-mock.system.advance(1);
+mock.system.advance(35);
 assert.equal(p.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 1, "no 2nd wave during cooldown");
 let cancelled = false; fire("b.itemUse", { source: p, itemStack: stack, set cancel(v) { cancelled = v; } });
 assert(cancelled, "beforeEvent cancels use on cooldown");
@@ -102,13 +105,20 @@ assert.equal(p2._cds.length, 1); assert(p2._cds[0][1] > 550 && p2._cds[0][1] <= 
 nowOffset += 40000; const p3 = makePlayer("p1"); p3._props.set("grave:cd", p._props.get("grave:cd"));
 fire("playerSpawn", { player: p3, initialSpawn: true }); mock.system.advance(25);
 assert.equal(p3._cds.length, 0); assert.equal(p3._props.size, 0, "expired value dropped");
-// 4. early release cancels, no wave
+// 4. early release cancels, no wave, no cooldown spent
 const p4 = makePlayer("p4");
 fire("itemStartUse", { source: p4, itemStack: stack });
-fire("itemReleaseUse", { source: p4, itemStack: stack, useDuration: 20 });
-fire("itemStopUse", { source: p4, itemStack: stack }); mock.system.advance(3);
+mock.system.advance(10);
+fire("itemStopUse", { source: p4, itemStack: stack }); mock.system.advance(40);
 assert.equal(p4.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 0, "early release: no wave");
+assert.equal(p4._cds.length, 0, "early release: cooldown not spent");
 assert(p4._cmds.includes("camera @s clear"), "camera reset after cancel");
+// 4b. scriptevent test helpers work without the item
+const p7 = makePlayer("p7");
+fire("scriptEvent", { id: "gravebind:fire", sourceEntity: p7 });
+assert.equal(p7.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 1, "scriptevent fire");
+fire("scriptEvent", { id: "gravebind:status", sourceEntity: p7 });
+assert(p7.msgs.some(m => m.includes("scripts running")), "status message");
 // 5. death / leave leave nothing pending
 const p5 = makePlayer("p5");
 fire("itemStartUse", { source: p5, itemStack: stack });
@@ -117,4 +127,5 @@ const p6 = makePlayer("p6"); fire("itemStartUse", { source: p6, itemStack: stack
 fire("playerLeave", { playerId: "p6" });
 mock.system.advance(60);
 assert(!p6._cmds.some(c => c.includes("fov_set 66")), "leave cancelled pending camera timers");
+assert.equal(p6.dimension.entities.filter(e => e.typeId === "grave:grave_wave").length, 0, "leave cancelled auto-fire");
 console.log("logic tests: all passed");

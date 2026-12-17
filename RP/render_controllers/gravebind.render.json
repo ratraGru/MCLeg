@@ -3,13 +3,37 @@
   "render_controllers": {
     "controller.render.gravebind": {
       "geometry": "Geometry.default",
-      "materials": [{ "*": "Material.default" }],
-      "textures": ["Texture.default"]
+      "materials": [
+        {
+          "*": "variable.is_enchanted ? Material.enchanted : Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default",
+        "Texture.enchanted"
+      ]
+    },
+    "controller.render.gravebind_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.emissive"
+        }
+      ],
+      "textures": [
+        "Texture.emissive"
+      ]
     },
     "controller.render.grave_wave": {
       "geometry": "Geometry.default",
-      "materials": [{ "*": "Material.default" }],
-      "textures": ["Texture.default"]
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
     }
   }
 }

@@ -52,7 +52,7 @@
           ],
           "position": [
             0,
-            "Math.sin(query.anim_time * 120) * 0.24",
+            "Math.sin(query.anim_time * 120) * 0.24 + 0",
             0
           ]
         },
@@ -64,6 +64,23 @@
           ]
         }
       }
+    },
+    "animation.gravebind.charge_fp": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "root": {
+          "position": [
+            "Math.sin(query.anim_time * 1800) * 0.3",
+            "1.5 + Math.sin(query.anim_time * 2200) * 0.3",
+            0
+          ]
+        }
+      }
+    },
+    "animation.gravebind.tick": {
+      "loop": false,
+      "animation_length": 0.9
     }
   }
 }

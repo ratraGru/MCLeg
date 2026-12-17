@@ -2,28 +2,125 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.gravebind": {
-      "initial_state": "idle",
+      "initial_state": "idle_a",
       "states": {
-        "idle": {
+        "idle_a": {
           "animations": [
-            { "idle": "!c.is_first_person" },
-            { "idle_fp": "c.is_first_person" }
-          ],
-          "particle_effects": [{ "effect": "smoke", "locator": "blade_tip" }],
-          "blend_transition": 0.25,
-          "transitions": [{ "charging": "query.is_using_item" }]
-        },
-        "charging": {
-          "animations": [
-            { "idle": "!c.is_first_person" },
-            { "idle_fp": "c.is_first_person" }
+            {
+              "idle": "!c.is_first_person"
+            },
+            {
+              "idle_fp": "c.is_first_person"
+            },
+            "tick"
           ],
           "particle_effects": [
-            { "effect": "charge", "locator": "blade_tip" },
-            { "effect": "smoke", "locator": "blade_tip" }
+            {
+              "effect": "smoke",
+              "locator": "blade_tip"
+            }
           ],
           "blend_transition": 0.2,
-          "transitions": [{ "idle": "!query.is_using_item" }]
+          "transitions": [
+            {
+              "charging_a": "query.is_using_item"
+            },
+            {
+              "idle_b": "query.any_animation_finished"
+            }
+          ]
+        },
+        "idle_b": {
+          "animations": [
+            {
+              "idle": "!c.is_first_person"
+            },
+            {
+              "idle_fp": "c.is_first_person"
+            },
+            "tick"
+          ],
+          "particle_effects": [
+            {
+              "effect": "smoke",
+              "locator": "blade_tip"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "charging_a": "query.is_using_item"
+            },
+            {
+              "idle_a": "query.any_animation_finished"
+            }
+          ]
+        },
+        "charging_a": {
+          "animations": [
+            {
+              "idle": "!c.is_first_person"
+            },
+            {
+              "idle_fp": "c.is_first_person"
+            },
+            "tick",
+            {
+              "charge_fp": "c.is_first_person"
+            }
+          ],
+          "particle_effects": [
+            {
+              "effect": "charge",
+              "locator": "blade_tip"
+            },
+            {
+              "effect": "smoke",
+              "locator": "blade_tip"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle_a": "!query.is_using_item"
+            },
+            {
+              "charging_b": "query.any_animation_finished"
+            }
+          ]
+        },
+        "charging_b": {
+          "animations": [
+            {
+              "idle": "!c.is_first_person"
+            },
+            {
+              "idle_fp": "c.is_first_person"
+            },
+            "tick",
+            {
+              "charge_fp": "c.is_first_person"
+            }
+          ],
+          "particle_effects": [
+            {
+              "effect": "charge",
+              "locator": "blade_tip"
+            },
+            {
+              "effect": "smoke",
+              "locator": "blade_tip"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle_a": "!query.is_using_item"
+            },
+            {
+              "charging_a": "query.any_animation_finished"
+            }
+          ]
         }
       }
     }

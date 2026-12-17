@@ -14,24 +14,44 @@
       "minecraft:damage": 13,
       "minecraft:durability": {
         "max_durability": 1800,
-        "damage_chance": { "min": 10, "max": 40 }
+        "damage_chance": {
+          "min": 10,
+          "max": 40
+        }
       },
       "minecraft:repairable": {
         "repair_items": [
-          { "items": ["minecraft:netherite_ingot"], "repair_amount": 450 }
+          {
+            "items": [
+              "minecraft:netherite_ingot"
+            ],
+            "repair_amount": 450
+          }
         ]
       },
-      "minecraft:enchantable": { "value": 18, "slot": "sword" },
+      "minecraft:enchantable": {
+        "value": 18,
+        "slot": "sword"
+      },
       "minecraft:glint": true,
-      "minecraft:icon": { "textures": { "default": "gravebind" } },
+      "minecraft:icon": {
+        "textures": {
+          "default": "gravebind"
+        }
+      },
       "minecraft:use_modifiers": {
-        "use_duration": 1.5,
+        "use_duration": 3600.0,
         "movement_modifier": 0.3
       },
       "minecraft:use_animation": "spear",
       "minecraft:cooldown": {
         "category": "gravebind_ulti",
-        "duration": 60.0
+        "duration": 0.05
+      },
+      "minecraft:food": {
+        "nutrition": 0,
+        "saturation_modifier": "poor",
+        "can_always_eat": true
       }
     }
   }

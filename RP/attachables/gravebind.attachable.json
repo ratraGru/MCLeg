@@ -3,16 +3,36 @@
   "minecraft:attachable": {
     "description": {
       "identifier": "grave:gravebind",
-      "materials": { "default": "entity_emissive_alpha" },
-      "textures": { "default": "textures/entity/gravebind" },
-      "geometry": { "default": "geometry.gravebind" },
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint",
+        "emissive": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/gravebind",
+        "enchanted": "textures/misc/enchanted_item_glint",
+        "emissive": "textures/entity/gravebind_emissive"
+      },
+      "geometry": {
+        "default": "geometry.gravebind",
+        "glow": "geometry.gravebind_glow"
+      },
       "animations": {
         "idle": "animation.gravebind.idle",
         "idle_fp": "animation.gravebind.idle_fp",
+        "charge_fp": "animation.gravebind.charge_fp",
+        "tick": "animation.gravebind.tick",
         "ctrl": "controller.animation.gravebind"
       },
-      "scripts": { "animate": ["ctrl"] },
-      "render_controllers": ["controller.render.gravebind"],
+      "scripts": {
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gravebind",
+        "controller.render.gravebind_glow"
+      ],
       "particle_effects": {
         "smoke": "grave:dark_smoke",
         "charge": "grave:dark_charge"

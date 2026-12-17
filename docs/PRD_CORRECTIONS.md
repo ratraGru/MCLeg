@@ -3,6 +3,8 @@
 Status verifikasi: struktur, referensi, UUID, JSON, logika script (mock) sudah dites otomatis.
 **Belum dites di dalam game**: visual, pose, animasi, particle, dan perilaku engine (daftar di bagian C).
 
+> Pembaruan v2: lihat juga `docs/TESTING.md`. Poin 7 dan 11 di bawah sudah direvisi: item memakai `minecraft:food` + use_duration besar (script mengukur hold 1.5 s), dan glow memakai dua pass dengan geometry glow terpisah (inflate 0.03).
+
 ## A. Salah/tidak jalan di PRD, sudah diperbaiki
 
 | # | PRD | Masalah | Perbaikan |

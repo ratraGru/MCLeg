@@ -3,16 +3,29 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "grave:grave_wave",
-      "materials": { "default": "entity_emissive_alpha" },
-      "textures": { "default": "textures/entity/grave_wave" },
-      "geometry": { "default": "geometry.grave_wave" },
-      "animations": {
-        "trail": "animation.grave_wave.trail",
-        "spin": "animation.grave_wave.spin"
+      "materials": {
+        "default": "entity_alphatest"
       },
-      "scripts": { "animate": ["trail", "spin"] },
-      "particle_effects": { "trail": "grave:dark_trail" },
-      "render_controllers": ["controller.render.grave_wave"]
+      "textures": {
+        "default": "textures/entity/grave_wave"
+      },
+      "geometry": {
+        "default": "geometry.grave_wave"
+      },
+      "animations": {
+        "trail": "animation.grave_wave.trail"
+      },
+      "scripts": {
+        "animate": [
+          "trail"
+        ]
+      },
+      "particle_effects": {
+        "trail": "grave:dark_trail"
+      },
+      "render_controllers": [
+        "controller.render.grave_wave"
+      ]
     }
   }
 }

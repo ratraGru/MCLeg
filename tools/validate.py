@@ -64,7 +64,7 @@ def check_desc(name, d):
     for k, v in d.get("particle_effects", {}).items():
         if v not in particle_ids: err(f"{name}: particle {v} not found")
     for k, v in d.get("textures", {}).items():
-        if not (RP/(v+".png")).exists() and not v.startswith("textures/entity/steve") and "cape" not in v: err(f"{name}: texture {v}.png missing")
+        if not (RP/(v+".png")).exists() and not v.startswith(("textures/entity/steve", "textures/misc/")) and "cape" not in v: err(f"{name}: texture {v}.png missing")
 if att: check_desc("attachable", att["minecraft:attachable"]["description"])
 if cl: check_desc("grave_wave client", cl["minecraft:client_entity"]["description"])
 pl = load(RP/"entity/player.entity.json")
@@ -114,10 +114,15 @@ if re.search(r"setInterval", src): err("setInterval used")
 # item sanity
 if item:
     c = item["minecraft:item"]["components"]
-    if c["minecraft:use_modifiers"]["use_duration"] != 1.5: err("use_duration must be 1.5")
+    # use_modifiers alone does not make an item usable; a food component provides the use behaviour.
+    if "minecraft:food" not in c: err("item needs minecraft:food (use_modifiers alone cannot start a use)")
     cfg = (BP/"scripts/config.js").read_text()
     m = re.search(r"CHARGE_TICKS = (\d+)", cfg)
-    if not m or int(m.group(1)) != int(c["minecraft:use_modifiers"]["use_duration"]*20): err("CHARGE_TICKS out of sync with use_duration")
+    if not m or c["minecraft:use_modifiers"]["use_duration"] * 20 <= int(m.group(1)): err("use_duration must be far longer than CHARGE_TICKS (never completes, never consumed)")
+# attachable bones must be bound to the hand or the model is invisible/misplaced
+for g in (load(RP/"models/attachables/gravebind.geo.json") or {}).get("minecraft:geometry", []):
+    root = [b for b in g["bones"] if b["name"] == "root"]
+    if not root or "binding" not in root[0]: err(g["description"]["identifier"] + ": root bone has no hand binding")
 # texture dimensions
 from PIL import Image
 for path, size in (("textures/entity/gravebind.png", (64, 64)), ("textures/items/gravebind.png", (64, 384))):
