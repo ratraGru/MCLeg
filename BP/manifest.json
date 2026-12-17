@@ -1,0 +1,28 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Gravebind BP",
+    "description": "Gravebind legendary scythe - behavior pack",
+    "uuid": "7f3a1c2e-9b4d-4a61-8e35-2c9d1b6f4a10",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "1b8e5d47-3c2a-4f90-a7b6-5d2e8c1f9b34",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "4c9f2a61-8d73-4b05-9e12-6a7f3d8b2c51",
+      "entry": "scripts/main.js",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    { "uuid": "9d2b7e14-6a35-4c88-b1f0-3e5a7c9d2b48", "version": [1, 0, 0] },
+    { "module_name": "@minecraft/server", "version": "2.0.0" }
+  ]
+}

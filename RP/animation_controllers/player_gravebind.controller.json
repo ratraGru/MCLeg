@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.player.gravebind": {
+      "initial_state": "hold",
+      "states": {
+        "hold": {
+          "animations": ["gravebind_idle"],
+          "blend_transition": 0.25,
+          "transitions": [{ "windup": "query.is_using_item" }]
+        },
+        "windup": {
+          "animations": ["gravebind_windup"],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "slam": "query.main_hand_item_use_duration >= 1.2" },
+            { "recover": "!query.is_using_item" }
+          ]
+        },
+        "slam": {
+          "animations": ["gravebind_slam"],
+          "blend_transition": 0.05,
+          "transitions": [{ "recover": "query.all_animations_finished" }]
+        },
+        "recover": {
+          "animations": ["gravebind_recover"],
+          "blend_transition": 0.2,
+          "transitions": [
+            { "hold": "query.all_animations_finished" },
+            { "windup": "query.is_using_item" }
+          ]
+        }
+      }
+    }
+  }
+}

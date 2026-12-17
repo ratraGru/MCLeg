@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "grave:gravebind",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/gravebind" },
+      "geometry": { "default": "geometry.gravebind" },
+      "animations": {
+        "idle": "animation.gravebind.idle",
+        "idle_fp": "animation.gravebind.idle_fp",
+        "ctrl": "controller.animation.gravebind"
+      },
+      "scripts": { "animate": ["ctrl"] },
+      "render_controllers": ["controller.render.gravebind"],
+      "particle_effects": {
+        "smoke": "grave:dark_smoke",
+        "charge": "grave:dark_charge"
+      }
+    }
+  }
+}

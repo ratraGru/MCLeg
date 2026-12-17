@@ -1,0 +1,41 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "grave:grave_wave",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "grave:despawn": { "minecraft:instant_despawn": {} }
+    },
+    "components": {
+      "minecraft:type_family": { "family": ["grave_wave", "inanimate"] },
+      "minecraft:collision_box": { "width": 0.4, "height": 0.4 },
+      "minecraft:physics": { "has_gravity": false, "has_collision": false },
+      "minecraft:damage_sensor": {
+        "triggers": [{ "cause": "all", "deals_damage": "no" }]
+      },
+      "minecraft:projectile": {
+        "power": 2.4,
+        "gravity": 0.0,
+        "inertia": 1.0,
+        "liquid_inertia": 1.0,
+        "uncertainty_base": 0.0,
+        "uncertainty_multiplier": 0.0,
+        "reflect_on_hurt": false,
+        "offset": [0.0, 0.0, 0.0],
+        "anchor": 1
+      },
+      "minecraft:timer": {
+        "time": 1.0,
+        "looping": false,
+        "time_down_event": { "event": "grave:expire" }
+      }
+    },
+    "events": {
+      "grave:expire": { "add": { "component_groups": ["grave:despawn"] } }
+    }
+  }
+}

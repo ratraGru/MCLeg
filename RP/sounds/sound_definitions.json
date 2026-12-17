@@ -1,0 +1,45 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "grave.scythe.charge": {
+      "category": "player",
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/grave/charge",
+          "volume": 1.0
+        }
+      ]
+    },
+    "grave.scythe.release": {
+      "category": "player",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/grave/release",
+          "volume": 1.0
+        }
+      ]
+    },
+    "grave.scythe.hit": {
+      "category": "player",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/grave/hit",
+          "volume": 1.0
+        }
+      ]
+    },
+    "grave.scythe.hum": {
+      "category": "player",
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/grave/hum",
+          "volume": 1.0
+        }
+      ]
+    }
+  }
+}

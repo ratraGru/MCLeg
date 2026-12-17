@@ -1,0 +1,16 @@
+[
+  {
+    "flipbook_texture": "textures/items/gravebind",
+    "atlas_tile": "gravebind",
+    "ticks_per_frame": 4,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "blend_frames": false
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.gravebind.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "root": {
+          "rotation": [
+            -38,
+            14,
+            -22
+          ],
+          "position": [
+            0,
+            -5.6,
+            -4.5
+          ]
+        },
+        "blade_base": {
+          "rotation": [
+            0,
+            0,
+            6
+          ]
+        },
+        "cloth": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.anim_time * 90) * 4"
+          ]
+        },
+        "blade_tip": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.anim_time * 70) * 2"
+          ]
+        }
+      }
+    },
+    "animation.gravebind.idle_fp": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "root": {
+          "rotation": [
+            -8,
+            0,
+            -12
+          ],
+          "position": [
+            0,
+            "Math.sin(query.anim_time * 120) * 0.24",
+            0
+          ]
+        },
+        "cloth": {
+          "rotation": [
+            0,
+            0,
+            "Math.sin(query.anim_time * 90) * 3"
+          ]
+        }
+      }
+    }
+  }
+}

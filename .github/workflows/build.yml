@@ -1,0 +1,20 @@
+name: Build addon
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install pillow
+      - run: node tests/logic.test.mjs
+      - run: python3 tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gravebind-mcaddon
+          path: dist/*

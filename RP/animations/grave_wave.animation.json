@@ -1,0 +1,15 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.grave_wave.trail": {
+      "loop": false,
+      "animation_length": 1.0,
+      "particle_effects": { "0.0": { "effect": "trail" } }
+    },
+    "animation.grave_wave.spin": {
+      "loop": true,
+      "animation_length": 0.4,
+      "bones": { "body": { "rotation": [0, 0, "query.anim_time * 900"] } }
+    }
+  }
+}

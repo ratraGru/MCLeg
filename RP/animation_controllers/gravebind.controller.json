@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.gravebind": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            { "idle": "!c.is_first_person" },
+            { "idle_fp": "c.is_first_person" }
+          ],
+          "particle_effects": [{ "effect": "smoke", "locator": "blade_tip" }],
+          "blend_transition": 0.25,
+          "transitions": [{ "charging": "query.is_using_item" }]
+        },
+        "charging": {
+          "animations": [
+            { "idle": "!c.is_first_person" },
+            { "idle_fp": "c.is_first_person" }
+          ],
+          "particle_effects": [
+            { "effect": "charge", "locator": "blade_tip" },
+            { "effect": "smoke", "locator": "blade_tip" }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [{ "idle": "!query.is_using_item" }]
+        }
+      }
+    }
+  }
+}
