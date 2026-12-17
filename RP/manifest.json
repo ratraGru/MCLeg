@@ -1,17 +1,29 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Gravebind RP",
+    "name": "Gravebind v2 RP",
     "description": "Gravebind legendary scythe - resource pack",
-    "uuid": "9d2b7e14-6a35-4c88-b1f0-3e5a7c9d2b48",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 26, 0]
+    "uuid": "abbc6c54-5593-43e6-883d-8ca067808a60",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
   },
   "modules": [
     {
       "type": "resources",
-      "uuid": "3e6a9f52-1c74-4d0b-8a93-7b4e2f6c1d05",
-      "version": [1, 0, 0]
+      "uuid": "b00a4c8f-2b48-4bd2-bdd3-1490b69cda12",
+      "version": [
+        2,
+        0,
+        0
+      ]
     }
   ]
 }

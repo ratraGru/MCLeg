@@ -16,5 +16,5 @@ jobs:
       - run: python3 tools/build.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Gravebind-mcaddon
+          name: Gravebind2-mcaddon
           path: dist/*

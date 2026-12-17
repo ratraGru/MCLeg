@@ -15,9 +15,9 @@ for p in ROOT.glob("**/*.json"):
     load(p)
 
 UUIDS = {
- "BP header": "7f3a1c2e-9b4d-4a61-8e35-2c9d1b6f4a10", "BP data": "1b8e5d47-3c2a-4f90-a7b6-5d2e8c1f9b34",
- "BP script": "4c9f2a61-8d73-4b05-9e12-6a7f3d8b2c51", "RP header": "9d2b7e14-6a35-4c88-b1f0-3e5a7c9d2b48",
- "RP module": "3e6a9f52-1c74-4d0b-8a93-7b4e2f6c1d05"}
+ "BP header": "8905fae4-9a0f-44a5-a73c-8a92fbe566fb", "BP data": "db9dff14-a432-496e-bc03-4f601ee62eb1",
+ "BP script": "bc9146ed-ffaf-4fbe-b253-1d9cd13eff09", "RP header": "abbc6c54-5593-43e6-883d-8ca067808a60",
+ "RP module": "b00a4c8f-2b48-4bd2-bdd3-1490b69cda12"}
 bpm, rpm = load(BP/"manifest.json"), load(RP/"manifest.json")
 if bpm and rpm:
     got = [bpm["header"]["uuid"], bpm["modules"][0]["uuid"], bpm["modules"][1]["uuid"], rpm["header"]["uuid"], rpm["modules"][0]["uuid"]]

@@ -8,8 +8,8 @@ dist = ROOT/"dist"; dist.mkdir(exist_ok=True)
 def add(z, folder, arc):
     for p in sorted(folder.rglob("*")):
         if p.is_file() and p.name != ".DS_Store": z.write(p, f"{arc}/{p.relative_to(folder)}")
-for name, parts in (("Gravebind.mcaddon", (("BP", "Gravebind_BP"), ("RP", "Gravebind_RP"))),
-                    ("Gravebind_BP.mcpack", (("BP", None),)), ("Gravebind_RP.mcpack", (("RP", None),))):
+for name, parts in (("Gravebind2.mcaddon", (("BP", "Gravebind2_BP"), ("RP", "Gravebind2_RP"))),
+                    ("Gravebind2_BP.mcpack", (("BP", None),)), ("Gravebind2_RP.mcpack", (("RP", None),))):
     with zipfile.ZipFile(dist/name, "w", zipfile.ZIP_DEFLATED) as z:
         for src, arc in parts:
             if arc: add(z, ROOT/src, arc)
